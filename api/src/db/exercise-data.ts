@@ -1,0 +1,17 @@
+export const exerciseData = [
+  { name: "Running", category: "cardio", muscleGroup: "legs", description: "Chạy bộ đều nhịp để tăng sức bền tim phổi." },
+  { name: "Cycling", category: "cardio", muscleGroup: "legs", description: "Đạp xe trong nhà hoặc ngoài trời với tốc độ ổn định." },
+  { name: "Jump Rope", category: "cardio", muscleGroup: "full_body", description: "Nhảy dây liên tục, tiếp đất bằng mũi chân." },
+  { name: "Rowing", category: "cardio", muscleGroup: "back", description: "Chèo trên máy, đẩy bằng chân rồi kéo tay về bụng." },
+  { name: "Burpees", category: "cardio", muscleGroup: "full_body", description: "Ngồi xuống, bật chân ra sau, chống đẩy rồi bật nhảy lên." },
+  { name: "Bench Press", category: "strength", muscleGroup: "chest", description: "Nằm trên ghế, đẩy thanh tạ từ ngực lên thẳng tay." },
+  { name: "Squat", category: "strength", muscleGroup: "legs", description: "Hạ hông xuống ngang gối rồi đứng lên, lưng giữ thẳng." },
+  { name: "Deadlift", category: "strength", muscleGroup: "back", description: "Kéo thanh tạ từ sàn lên ngang hông bằng sức chân và lưng." },
+  { name: "Pull-up", category: "strength", muscleGroup: "back", description: "Treo người trên xà, kéo cằm lên cao hơn xà." },
+  { name: "Overhead Press", category: "strength", muscleGroup: "shoulders", description: "Đứng thẳng, đẩy thanh tạ từ vai lên quá đầu." },
+  { name: "Hamstring Stretch", category: "flexibility", muscleGroup: "legs", description: "Duỗi thẳng một chân, cúi người về phía mũi chân." },
+  { name: "Hip Flexor Stretch", category: "flexibility", muscleGroup: "hips", description: "Quỳ một gối, đẩy hông về trước để giãn cơ gập hông." },
+  { name: "Cat-Cow", category: "flexibility", muscleGroup: "core", description: "Chống tay và gối, lần lượt cong rồi võng lưng theo nhịp thở." },
+  { name: "Child's Pose", category: "flexibility", muscleGroup: "back", description: "Quỳ ngồi trên gót, vươn tay ra trước và hạ trán xuống sàn." },
+  { name: "Shoulder Stretch", category: "flexibility", muscleGroup: "shoulders", description: "Kéo một tay ngang ngực bằng tay kia để giãn vai." },
+] as const;

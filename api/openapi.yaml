@@ -17,6 +17,29 @@ paths:
             application/json:
               example:
                 status: ok
+  /exercises:
+    get:
+      summary: Danh sách bài tập của seeder (cache Redis 1 giờ)
+      tags: [Exercises]
+      responses:
+        "200":
+          description: Danh sách sắp theo tên
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Exercise"
+              example:
+                data:
+                  - id: 3f6c2a4e-1b7d-4c1e-9a55-2d6f0c8b9e11
+                    name: Bench Press
+                    description: Nằm trên ghế, đẩy thanh tạ từ ngực lên thẳng tay.
+                    category: strength
+                    muscleGroup: chest
 components:
   schemas:
     Error:
@@ -35,3 +58,18 @@ components:
         error: Dữ liệu không hợp lệ
         details:
           title: ["Tiêu đề không được để trống"]
+    Exercise:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [cardio, strength, flexibility]
+        muscleGroup:
+          type: string

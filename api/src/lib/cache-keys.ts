@@ -1,0 +1,1 @@
+export const EXERCISES_CACHE_KEY = "cache:exercises:v1";

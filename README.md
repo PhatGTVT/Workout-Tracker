@@ -1,4 +1,3 @@
-# Workout-Tracker
 # Workout Tracker
 
 Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitness-workout-tracker) của roadmap.sh, thêm giao diện Next.js, dữ liệu qua Drizzle và PostgreSQL, cache Redis, test ba tầng và CI.
@@ -25,3 +24,17 @@ Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitne
 | 8. Docker, E2E và CI | | | | |
 
 ## Lần AI sinh code sai
+
+## Vì sao cache ở đây
+
+`GET /exercises` cache trong Redis với key `cache:exercises:v1`, TTL 1 giờ (`EXERCISES_CACHE_TTL_SECONDS=3600`).
+
+- Danh sách bài tập chỉ đổi khi chạy seeder, nhưng được đọc mỗi lần mở form tạo hoặc sửa workout.
+- Chấp nhận dữ liệu cũ tối đa 1 giờ; seeder xoá key sau khi chạy nên thường không phải chờ hết TTL.
+- Redis chết thì API đọc thẳng PostgreSQL, không trả 500.
+
+Bằng chứng TTL:
+
+```text
+<điền output lệnh TTL>
+```
