@@ -35,6 +35,5 @@ Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitne
 
 Bằng chứng TTL:
 
-```text
-<điền output lệnh TTL>
-```
+PS D:\2_MONBACK\it-training-main\00-BaiTap\FullStack\Workout-Tracker\api> docker compose exec redis redis-cli TTL cache:exercises:v1
+(integer) 3248
