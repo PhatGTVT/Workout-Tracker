@@ -1,5 +1,6 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { AppError } from "../errors/app-error";
+import type { ReportRow } from "../reports/build-report";
 import type {
   CreateWorkoutInput,
   UpdateWorkoutInput,
@@ -9,13 +10,19 @@ import { exercises, workoutExercises, workouts } from "./schema";
 
 export type DbWorkout = typeof workouts.$inferSelect;
 
-export interface WorkoutItem {
-  workoutId: string;
-  exerciseId: string;
-  name: string;
-  sets: number;
-  repetitions: number;
-  weightKg: number;
+export type WorkoutItem = ReportRow;
+
+interface ListWorkoutsInput {
+  userId: string;
+  status: "pending" | "completed";
+  page: number;
+  limit: number;
+}
+
+interface CompletedRowsInput {
+  userId: string;
+  from?: string;
+  to?: string;
 }
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -139,4 +146,65 @@ export async function replaceWorkout(
 
 export async function deleteWorkout(id: string): Promise<void> {
   await db.delete(workouts).where(eq(workouts.id, id));
+}
+
+export async function listWorkouts(input: ListWorkoutsInput) {
+  const where = and(
+    eq(workouts.userId, input.userId),
+    eq(workouts.status, input.status)
+  );
+  const order = input.status === "pending" ? asc : desc;
+
+  const [rows, [{ total }]] = await Promise.all([
+    db
+      .select()
+      .from(workouts)
+      .where(where)
+      .orderBy(order(workouts.scheduledAt), asc(workouts.id))
+      .limit(input.limit)
+      .offset((input.page - 1) * input.limit),
+    db.select({ total: count() }).from(workouts).where(where),
+  ]);
+
+  const items = await findWorkoutItems(rows.map((w) => w.id));
+  const data = rows.map((workout) =>
+    toWorkoutResponse(
+      workout,
+      items.filter((item) => item.workoutId === workout.id)
+    )
+  );
+  return { data, total };
+}
+
+function nextDay(date: string): Date {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day;
+}
+
+export async function listCompletedRows(
+  input: CompletedRowsInput
+): Promise<ReportRow[]> {
+  return db
+    .select({
+      workoutId: workoutExercises.workoutId,
+      exerciseId: workoutExercises.exerciseId,
+      name: exercises.name,
+      sets: workoutExercises.sets,
+      repetitions: workoutExercises.repetitions,
+      weightKg: workoutExercises.weightKg,
+    })
+    .from(workoutExercises)
+    .innerJoin(workouts, eq(workoutExercises.workoutId, workouts.id))
+    .innerJoin(exercises, eq(workoutExercises.exerciseId, exercises.id))
+    .where(
+      and(
+        eq(workouts.userId, input.userId),
+        eq(workouts.status, "completed"),
+        input.from
+          ? gte(workouts.scheduledAt, new Date(`${input.from}T00:00:00Z`))
+          : undefined,
+        input.to ? lt(workouts.scheduledAt, nextDay(input.to)) : undefined
+      )
+    );
 }
