@@ -37,3 +37,20 @@ Bằng chứng TTL:
 
 PS D:\2_MONBACK\it-training-main\00-BaiTap\FullStack\Workout-Tracker\api> docker compose exec redis redis-cli TTL cache:exercises:v1
 (integer) 3248
+
+## Cây component và nơi đặt state
+
+```text
+RootLayout (app/layout.tsx)
+├── LoginPage / RegisterPage (Server Component)
+│   └── AuthForm (client; state: lỗi Zod phía client; useActionState giữ lỗi từ API)
+├── HomePage (Server Component; đọc ?status, ?page; gọi GET /workouts)
+├── NewWorkoutPage, WorkoutPage (Server Component; gọi GET /exercises, GET /workouts/:id)
+│   └── WorkoutForm (client; state: danh sách dòng bài tập, lỗi Zod; useActionState giữ lỗi từ API)
+└── ReportsPage (Server Component; đọc ?from, ?to; gọi GET /reports)
+```
+
+- Tab, trang và khoảng ngày nằm trên URL nên trang server tự đọc, không cần state.
+- `WorkoutForm` là component gần nhất cần danh sách dòng bài tập nên giữ state đó.
+- Token nằm trong cookie httpOnly, chỉ code server (`lib/api.ts`) đọc được.
+- Không dùng `useEffect`.
