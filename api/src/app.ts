@@ -7,6 +7,7 @@ import { parse } from "yaml";
 import { errorHandler } from "./middlewares/error-handler";
 import { authRouter } from "./routes/auth-routes";
 import { exerciseRouter } from "./routes/exercise-routes";
+import { workoutRouter } from "./routes/workout-routes";
 
 const openapiDocument = parse(
   fs.readFileSync(path.join(__dirname, "..", "openapi.yaml"), "utf8")
@@ -23,6 +24,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/", authRouter);
 app.use("/exercises", exerciseRouter);
+app.use("/workouts", workoutRouter);
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
 app.use(errorHandler);
