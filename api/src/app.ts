@@ -5,6 +5,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { parse } from "yaml";
 import { errorHandler } from "./middlewares/error-handler";
+import { authRouter } from "./routes/auth-routes";
 import { exerciseRouter } from "./routes/exercise-routes";
 
 const openapiDocument = parse(
@@ -20,6 +21,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+app.use("/", authRouter);
 app.use("/exercises", exerciseRouter);
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiDocument));
 

@@ -40,7 +40,93 @@ paths:
                     description: Nằm trên ghế, đẩy thanh tạ từ ngực lên thẳng tay.
                     category: strength
                     muscleGroup: chest
+  /register:
+    post:
+      summary: Đăng ký tài khoản, trả JWT
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+            example:
+              name: Phat
+              email: phat@example.com
+              password: MatKhau123
+      responses:
+        "201":
+          description: Đăng ký thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        "400":
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Dữ liệu đăng ký không hợp lệ
+                details:
+                  password: ["Mật khẩu phải có ít nhất 8 ký tự"]
+        "409":
+          description: Email đã được dùng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email đã được sử dụng
+  /login:
+    post:
+      summary: Đăng nhập, trả JWT hạn 1 giờ
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+            example:
+              email: phat@example.com
+              password: MatKhau123
+      responses:
+        "200":
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        "400":
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Dữ liệu đăng nhập không hợp lệ
+                details:
+                  email: ["Email không đúng định dạng"]
+        "401":
+          description: Sai email hoặc mật khẩu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: Email hoặc mật khẩu không đúng
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     Error:
       type: object
@@ -72,4 +158,33 @@ components:
           type: string
           enum: [cardio, strength, flexibility]
         muscleGroup:
+          type: string
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    Token:
+      type: object
+      properties:
+        token:
           type: string
