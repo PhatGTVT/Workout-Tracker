@@ -4,6 +4,7 @@ import {
   deleteWorkout,
   findWorkoutById,
   findWorkoutItems,
+  listWorkouts,
   replaceWorkout,
   toWorkoutResponse,
   type DbWorkout,
@@ -17,6 +18,7 @@ import {
 import { formatZodErrors } from "../schemas/auth-schema";
 import {
   createWorkoutSchema,
+  listWorkoutsQuerySchema,
   updateWorkoutSchema,
 } from "../schemas/workout-schema";
 
@@ -58,6 +60,26 @@ workoutRouter.post("/", async (req: AuthenticatedRequest, res) => {
 
   const id = await createWorkout(getAuthUser(req).id, parsed.data);
   res.status(201).json(await loadWorkoutResponse(id));
+});
+
+workoutRouter.get("/", async (req: AuthenticatedRequest, res) => {
+  const parsed = listWorkoutsQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    throw new AppError(
+      400,
+      "Tham số truy vấn không hợp lệ",
+      formatZodErrors(parsed.error.issues)
+    );
+  }
+
+  const { status, page, limit } = parsed.data;
+  const { data, total } = await listWorkouts({
+    userId: getAuthUser(req).id,
+    status,
+    page,
+    limit,
+  });
+  res.status(200).json({ data, page, limit, total });
 });
 
 workoutRouter.get("/:id", async (req: AuthenticatedRequest, res) => {

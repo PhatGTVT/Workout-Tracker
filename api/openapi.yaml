@@ -122,6 +122,59 @@ paths:
               example:
                 error: Email hoặc mật khẩu không đúng
   /workouts:
+    get:
+      summary: Liệt kê workout của mình theo lịch
+      description: pending sắp theo scheduledAt tăng dần (sắp tới trước), completed sắp giảm dần.
+      tags: [Workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, completed]
+            default: pending
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Một trang workout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Workout"
+                  page:
+                    type: integer
+                  limit:
+                    type: integer
+                  total:
+                    type: integer
+              example:
+                data: []
+                page: 1
+                limit: 10
+                total: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     post:
       summary: Tạo workout (lên lịch ngày giờ, nhiều bài tập)
       tags: [Workouts]
@@ -229,6 +282,49 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /reports:
+    get:
+      summary: Báo cáo tiến độ từ các workout đã hoàn thành
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2030-01-01"
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2030-01-31"
+      responses:
+        "200":
+          description: Báo cáo, volume = sets x repetitions x weightKg
+          content:
+            application/json:
+              example:
+                from: "2030-01-01"
+                to: "2030-01-31"
+                completedWorkouts: 2
+                totalSets: 6
+                totalRepetitions: 54
+                totalVolumeKg: 2400
+                exercises:
+                  - exerciseId: 3f6c2a4e-1b7d-4c1e-9a55-2d6f0c8b9e11
+                    name: Squat
+                    sessions: 2
+                    totalSets: 6
+                    totalRepetitions: 54
+                    maxWeightKg: 50
+                    totalVolumeKg: 2400
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 components:
   responses:
     BadRequest:
