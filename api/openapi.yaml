@@ -121,7 +121,150 @@ paths:
                 $ref: "#/components/schemas/Error"
               example:
                 error: Email hoặc mật khẩu không đúng
+  /workouts:
+    post:
+      summary: Tạo workout (lên lịch ngày giờ, nhiều bài tập)
+      tags: [Workouts]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutInput"
+            example:
+              title: Ngày ngực
+              comment: Khởi động 10 phút
+              scheduledAt: "2030-01-15T07:00:00+07:00"
+              exercises:
+                - exerciseId: 3f6c2a4e-1b7d-4c1e-9a55-2d6f0c8b9e11
+                  sets: 3
+                  repetitions: 10
+                  weightKg: 40
+      responses:
+        "201":
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /workouts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Xem một workout của mình
+      tags: [Workouts]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Workout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      summary: Sửa workout, thêm comment, đổi trạng thái
+      tags: [Workouts]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutUpdateInput"
+            example:
+              title: Ngày ngực
+              comment: Tăng tạ buổi sau
+              scheduledAt: "2030-01-15T07:00:00+07:00"
+              status: completed
+              exercises:
+                - exerciseId: 3f6c2a4e-1b7d-4c1e-9a55-2d6f0c8b9e11
+                  sets: 3
+                  repetitions: 10
+                  weightKg: 42.5
+      responses:
+        "200":
+          description: Workout sau khi sửa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Xoá workout
+      tags: [Workouts]
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã xoá
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 components:
+  responses:
+    BadRequest:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Dữ liệu workout không hợp lệ
+            details:
+              exercises: ["Bài tập không tồn tại: 11111111-1111-4111-8111-111111111111"]
+    Unauthorized:
+      description: Thiếu hoặc sai token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Thiếu token xác thực
+    Forbidden:
+      description: Workout của người khác
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Bạn không có quyền xem workout này
+    NotFound:
+      description: Không tìm thấy
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Không tìm thấy workout
   securitySchemes:
     bearerAuth:
       type: http
@@ -188,3 +331,94 @@ components:
       properties:
         token:
           type: string
+    WorkoutExerciseInput:
+      type: object
+      required: [exerciseId, sets, repetitions]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        sets:
+          type: integer
+          minimum: 1
+          maximum: 20
+        repetitions:
+          type: integer
+          minimum: 1
+          maximum: 100
+        weightKg:
+          type: number
+          minimum: 0
+          maximum: 500
+          default: 0
+    WorkoutInput:
+      type: object
+      required: [title, scheduledAt, exercises]
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        comment:
+          type: string
+          maxLength: 1000
+        scheduledAt:
+          type: string
+          format: date-time
+        exercises:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/WorkoutExerciseInput"
+    WorkoutUpdateInput:
+      allOf:
+        - $ref: "#/components/schemas/WorkoutInput"
+        - type: object
+          properties:
+            status:
+              type: string
+              enum: [pending, completed]
+    Workout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        comment:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, completed]
+        exercises:
+          type: array
+          items:
+            type: object
+            properties:
+              exerciseId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              sets:
+                type: integer
+              repetitions:
+                type: integer
+              weightKg:
+                type: number
+      example:
+        id: 8b1f7c52-3a0e-4d6b-9f21-5c4e7a9d0b33
+        title: Ngày ngực
+        comment: Khởi động 10 phút
+        scheduledAt: "2030-01-15T00:00:00.000Z"
+        status: pending
+        exercises:
+          - exerciseId: 3f6c2a4e-1b7d-4c1e-9a55-2d6f0c8b9e11
+            name: Bench Press
+            sets: 3
+            repetitions: 10
+            weightKg: 40
