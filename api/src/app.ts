@@ -1,0 +1,24 @@
+import fs from "node:fs";
+import path from "node:path";
+import cors from "cors";
+import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { parse } from "yaml";
+import { errorHandler } from "./middlewares/error-handler";
+
+const openapiDocument = parse(
+  fs.readFileSync(path.join(__dirname, "..", "openapi.yaml"), "utf8")
+);
+
+export const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiDocument));
+
+app.use(errorHandler);
