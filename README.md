@@ -3,6 +3,21 @@
 Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitness-workout-tracker) của roadmap.sh, thêm giao diện Next.js, dữ liệu qua Drizzle và PostgreSQL, cache Redis, test ba tầng và CI.
 
 ## Chạy local
+1. Cài Node 22 trở lên và Docker Desktop.
+2. Ở gốc repo: `docker compose up -d --wait postgres redis`.
+3. Trong `api/`: tạo `.env` từ `.env.example` (điền `JWT_SECRET`), rồi `npm install`, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Tài liệu API ở http://localhost:4000/docs.
+4. Trong `web/`: tạo `.env.local` từ `.env.example`, rồi `npm install`, `npm run dev`. Mở http://localhost:3000.
+
+## Chạy bằng Docker
+
+`docker compose up -d --build` ở gốc repo, mở http://localhost:3000. Container `api` tự chạy migrate và seeder trước khi mở cổng 4000.
+
+## Test và CI
+
+- `api`: `npm run test:unit`, `npm run test:api` (cần Postgres và Redis đang chạy).
+- `web`: `npm run test:e2e` (Playwright tự bật API và web).
+- Lần chạy CI gần nhất trên `main`: <điền link>
+- Bằng chứng gitleaks: <điền link lần chạy job secret-scan xanh>
 
 ## Theo dõi chặng
 
