@@ -45,7 +45,6 @@ jobs:
           --health-retries=10
 
     env:
-      PORT: 4000
       DATABASE_URL: postgres://workout:workout@localhost:5433/workout_tracker
       REDIS_URL: redis://localhost:6381
       EXERCISES_CACHE_TTL_SECONDS: 3600
