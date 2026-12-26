@@ -24,6 +24,28 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+  api:
+    build: ./api
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-local}
+      DATABASE_URL: postgres://workout:workout@postgres:5432/workout_tracker
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://api:4000
+    depends_on:
+      - api
 volumes:
   postgres-data:
