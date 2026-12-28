@@ -33,7 +33,7 @@ Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitne
 | 3. Đăng ký, đăng nhập JWT | #3 | #11 | 30p | 51p |
 | 4. CRUD workout | #4 | #12 | 30p | 20p |
 | 5. Danh sách workout và báo cáo | #5 | #13 | 30p | 31p |
-| 6. Web: đăng ký, đăng nhập, đăng xuất | #6 | #14 | 30p |~5h (có nghỉ) |
+  | 6. Web: đăng ký, đăng nhập, đăng xuất | #6 | #14 | 30p | ~5h (có nghỉ) |
 | 7. Web: quản lý workout và báo cáo | #7 | #15 | 30p | 15p |
 | 8. Docker, E2E và CI | #8 | #16 | 30p | 3h45 |
 
@@ -69,3 +69,27 @@ RootLayout (app/layout.tsx)
 - `WorkoutForm` là component gần nhất cần danh sách dòng bài tập nên giữ state đó.
 - Token nằm trong cookie httpOnly, chỉ code server (`lib/api.ts`) đọc được.
 - Không dùng `useEffect`.
+
+## Trọn một luồng từ giao diện
+- sign up
+
+![sing up](01_wk_sign-up.png)
+- trang chu
+
+![trang chu](02_wk_trang-chu-sau-khi-dang-ky-thanh-cong.png)
+- create wk
+
+![create-wk](05_wk_create-wk.png)
+- update wk
+
+![update-wk](03_wk_update-wk.png)
+- list wk
+
+![list-wk](04_wk_list-wk.png)
+- sign up user B
+
+![Sign-up-userB](06_wk_sign-up-user-B.png)
+- User B khong co quyen truy cap wk cua user A
+
+![phan-quyen](07_wk_userB-khong-co-wk-cua-userA.png)
+
