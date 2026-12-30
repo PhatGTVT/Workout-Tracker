@@ -16,8 +16,8 @@ Bài tổng Chặng 6: đề [Workout Tracker](https://roadmap.sh/projects/fitne
 
 - `api`: `npm run test:unit`, `npm run test:api` (cần Postgres và Redis đang chạy).
 - `web`: `npm run test:e2e` (Playwright tự bật API và web).
-- Lần chạy CI gần nhất trên `main`: <điền link>
-- Bằng chứng gitleaks: <điền link lần chạy job secret-scan xanh>
+- Lần chạy CI gần nhất trên `main`: https://github.com/PhatGTVT/Workout-Tracker/pull/19/checks
+- Bằng chứng gitleaks: https://github.com/PhatGTVT/Workout-Tracker/actions/runs/52212939553/job/161460827939?pr=19
 
 ## Theo dõi chặng
 
